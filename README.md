@@ -1,0 +1,25 @@
+# Weighbridge tracker
+
+A small Next.js app for daily weighbridge entries: dispatch by party, size and vehicle, plus stock and mines boulder transfers to the hopper. Entries are kept in a Postgres database so everyone sees the same log on any phone or laptop. A shared password protects the whole site.
+
+## Deploy on Vercel
+
+1. In Vercel, choose **Add New → Project** and import this GitHub repository. Keep the default settings.
+2. Open the project's **Storage** tab, add a **Neon (Postgres)** database and connect it to the project. This sets `DATABASE_URL` for you.
+3. Under **Settings → Environment Variables**, add `APP_PASSWORD` with the password people will type to get in.
+4. Redeploy from the **Deployments** tab so both variables take effect.
+
+On first load the app creates its table and loads the 104 rows transcribed from the register photos for 1 to 4 Dec 2026 (`data/seed.json`). After that the database is the only source, and the seed file is never loaded again.
+
+Changing `APP_PASSWORD` signs everyone out.
+
+## Run locally
+
+```
+npm install
+DATABASE_URL=postgres://... APP_PASSWORD=secret npm run dev
+```
+
+## Data
+
+The `entries` table stores one row per weighing: date, movement (Dispatch, Stock boulder to hopper, Mines boulder to hopper), RST, vehicle, party, size, and tare, gross and net in tonnes, with net as written on the slip. The page works out gross minus tare and flags rows where the written net doesn't match.
