@@ -129,3 +129,6 @@ table.edit input, table.edit select { font-size: 14px; padding: 6px; }
 table.edit input[type=checkbox] { width: 20px; height: 20px; }
 .w5 { width: 5.5em; } .w6 { width: 6.5em; } .w9 { width: 9.5em; }
 input.num { text-align: right; }
+
+.range { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.range input { font-size: 16px; padding: 7px 8px; }

@@ -45,12 +45,24 @@ function group(rows, keyFn) {
   return [...m.values()];
 }
 
+// The dashboard shows 1 Dec 2026 up to yesterday in India time (D-1); today's entries appear from tomorrow.
+const MIN_DATE = '2026-12-01';
+const yesterdayIST = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const d = new Date(`${parts}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+const clampDate = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
 const emptyForm = () => ({ id: '', date: todayStr(), flow: 'Dispatch', rst: '', vehicle: '', party: '', material: 'Dust', tare: '', gross: '', net: '', note: '', unclear: '' });
 
 export default function Dashboard() {
   const [entries, setEntries] = useState(null);
   const [loadErr, setLoadErr] = useState('');
-  const [day, setDay] = useState('');
+  const maxDate = useMemo(() => (yesterdayIST() < MIN_DATE ? MIN_DATE : yesterdayIST()), []);
+  const [from, setFrom] = useState(MIN_DATE);
+  const [to, setTo] = useState(maxDate);
   const [flow, setFlow] = useState('');
   const [q, setQ] = useState('');
   const [onlyCheck, setOnlyCheck] = useState(false);
@@ -79,8 +91,8 @@ export default function Dashboard() {
   }, []);
 
   const all = entries || [];
-  const days = useMemo(() => [...new Set(all.map((r) => r.date))].sort(), [all]);
-  const rows = useMemo(() => all.filter((r) => (!day || r.date === day) && (!flow || r.flow === flow)), [all, day, flow]);
+  const inRange = (r) => r.date >= from && r.date <= to;
+  const rows = useMemo(() => all.filter((r) => inRange(r) && (!flow || r.flow === flow)), [all, from, to, flow]);
   const done = rows.filter((r) => r.net !== null);
   const disp = done.filter((r) => r.flow === 'Dispatch');
   const hop = done.filter((r) => isHopper(r.flow));
@@ -88,7 +100,7 @@ export default function Dashboard() {
   const toCheck = rows.filter((r) => r.status === 'Check').length;
 
   const latest = useMemo(() => {
-    const d = all.filter((r) => r.net !== null);
+    const d = all.filter((r) => r.net !== null && r.date >= MIN_DATE && r.date <= maxDate);
     if (!d.length) return null;
     const last = d.reduce((m, r) => (r.date > m ? r.date : m), '');
     const on = d.filter((r) => r.date === last);
@@ -185,17 +197,23 @@ export default function Dashboard() {
           ) : (
             <p className="lead">{entries ? 'No completed weighings yet. Add the first one below.' : loadErr ? '' : 'Loading entries…'}</p>
           )}
-          <p className="sub">All weights in tonnes. Register dates are read as dd/mm/yy.</p>
+          <p className="sub">All weights in tonnes. Data runs from 1 Dec 2026 to yesterday; today&apos;s entries show here from tomorrow.</p>
         </div>
         <button className="btn ghost" onClick={logout}>Sign out</button>
       </header>
       {loadErr && <p className="msg bad">Entries could not load: {loadErr}</p>}
 
       <div className="bar">
-        <div className="chips">
-          <button className="chip" aria-pressed={day === ''} onClick={() => setDay('')}>All days</button>
-          {days.map((d) => <button key={d} className="chip" aria-pressed={day === d} onClick={() => setDay(d)}>{dayLabel(d, false)}</button>)}
-        </div>
+        <label className="range">From
+          <input type="date" value={from} min={MIN_DATE} max={to}
+            onChange={(e) => e.target.value && setFrom(clampDate(e.target.value, MIN_DATE, to))} />
+        </label>
+        <label className="range">To
+          <input type="date" value={to} min={from} max={maxDate}
+            onChange={(e) => e.target.value && setTo(clampDate(e.target.value, from, maxDate))} />
+        </label>
+        <button className="chip" onClick={() => { setFrom(maxDate); setTo(maxDate); }} aria-pressed={from === maxDate && to === maxDate}>Yesterday</button>
+        <button className="chip" onClick={() => { setFrom(MIN_DATE); setTo(maxDate); }} aria-pressed={from === MIN_DATE && to === maxDate}>All days</button>
         <select value={flow} onChange={(e) => setFlow(e.target.value)} aria-label="Movement type">
           <option value="">All movements</option>
           {FLOWS.map((f) => <option key={f} value={f}>{f === 'Dispatch' ? 'Dispatch only' : f}</option>)}
