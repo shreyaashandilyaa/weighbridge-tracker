@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import PhotoScan from './PhotoScan';
 
-const FLOWS = ['Dispatch', 'Stock boulder to hopper', 'Mines boulder to hopper'];
+const FLOWS = ['Dispatch', 'Stock boulder to hopper', 'Mines boulder to hopper', 'Mines boulder to plant stock'];
+const isHopper = (f) => f === 'Stock boulder to hopper' || f === 'Mines boulder to hopper';
 const SIZES = ['Dust', '10mm', '20mm', 'Boulder', 'Other'];
 const SERIES = [
   { key: 'dust', label: 'Dust', color: 'var(--c0)' },
@@ -9,6 +11,7 @@ const SERIES = [
   { key: 'mm20', label: '20mm', color: 'var(--c2)' },
   { key: 'stock', label: 'Stock boulder → hopper', color: 'var(--c3)' },
   { key: 'mines', label: 'Mines boulder → hopper', color: 'var(--c4)' },
+  { key: 'plant', label: 'Mines boulder → plant stock', color: 'var(--c5)' },
 ];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -80,7 +83,8 @@ export default function Dashboard() {
   const rows = useMemo(() => all.filter((r) => (!day || r.date === day) && (!flow || r.flow === flow)), [all, day, flow]);
   const done = rows.filter((r) => r.net !== null);
   const disp = done.filter((r) => r.flow === 'Dispatch');
-  const hop = done.filter((r) => r.flow !== 'Dispatch');
+  const hop = done.filter((r) => isHopper(r.flow));
+  const plant = done.filter((r) => r.flow === 'Mines boulder to plant stock');
   const toCheck = rows.filter((r) => r.status === 'Check').length;
 
   const latest = useMemo(() => {
@@ -89,7 +93,7 @@ export default function Dashboard() {
     const last = d.reduce((m, r) => (r.date > m ? r.date : m), '');
     const on = d.filter((r) => r.date === last);
     const ds = on.filter((r) => r.flow === 'Dispatch');
-    return { day: last, dispatch: sum(ds), trips: ds.length, hopper: sum(on.filter((r) => r.flow !== 'Dispatch')) };
+    return { day: last, dispatch: sum(ds), trips: ds.length, hopper: sum(on.filter((r) => isHopper(r.flow))) };
   }, [all]);
 
   const byDay = useMemo(() => {
@@ -104,6 +108,7 @@ export default function Dashboard() {
         mm20: s((r) => r.flow === 'Dispatch' && r.material !== 'Dust' && r.material !== '10mm'),
         stock: s((r) => r.flow === 'Stock boulder to hopper'),
         mines: s((r) => r.flow === 'Mines boulder to hopper'),
+        plant: s((r) => r.flow === 'Mines boulder to plant stock'),
       };
     });
   }, [rows]);
@@ -202,6 +207,7 @@ export default function Dashboard() {
         <Tile k="Dispatch trips" v={disp.length} />
         <Tile k="To hopper (net)" v={t3(sum(hop))} u="t" />
         <Tile k="Hopper trips" v={hop.length} />
+        {plant.length > 0 && <Tile k="To plant stock (net)" v={t3(sum(plant))} u="t" />}
         <Tile k="Rows to check" v={toCheck} warn />
       </div>
 
@@ -219,8 +225,10 @@ export default function Dashboard() {
         </section>
       </div>
 
+      <PhotoScan existing={all} onSaved={load} />
+
       <section className="card" ref={formRef}>
-        <h2>{form.id ? 'Edit entry' : 'Add a weighbridge entry'}</h2>
+        <h2>{form.id ? 'Edit entry' : 'Or add one entry by hand'}</h2>
         <p className="sub">Net fills itself as gross minus tare. Type over it if the slip says something else; the row is then flagged to check.</p>
         <form className="form" onSubmit={save} autoComplete="off">
           <label>Date<input type="date" value={form.date} onChange={(e) => setField('date', e.target.value)} required /></label>
@@ -260,7 +268,7 @@ export default function Dashboard() {
             <tbody>
               {log.map((r) => (
                 <tr key={r.id} className={`st-${r.status}`}>
-                  <td>{dayLabel(r.date)}</td><td>{r.rst}</td><td>{r.flow.replace(' to hopper', ' → hopper')}</td>
+                  <td>{dayLabel(r.date)}</td><td>{r.rst}</td><td>{r.flow.replace(' to hopper', ' → hopper').replace(' to plant stock', ' → plant stock')}</td>
                   <td>{r.vehicle}</td><td>{r.party}</td><td>{r.material}</td>
                   <td className="num">{t3(r.tare)}</td><td className="num">{t3(r.gross)}</td><td className="num">{t3(r.net)}</td><td className="num">{t3(r.calcNet)}</td>
                   <td><span className={`pill ${r.status}`}>{r.status}</span></td>

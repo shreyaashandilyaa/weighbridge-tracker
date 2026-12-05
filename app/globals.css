@@ -14,6 +14,7 @@
   --c2: #e07a2e;
   --c3: #6b5ca5;
   --c4: #b9a7e6;
+  --c5: #c9a227;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,6 +32,7 @@
     --c2: #f29a55;
     --c3: #9b8cdb;
     --c4: #cfc2f5;
+    --c5: #e3c35a;
   }
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -119,3 +121,11 @@ tr.st-Pending td { color: var(--muted); }
   .top .btn { align-self: flex-end; }
   .tile .v { font-size: 22px; }
 }
+
+.review { margin-top: 16px; display: grid; gap: 8px; }
+.thumb { max-height: 220px; width: auto; border-radius: 8px; border: 1px solid var(--line); justify-self: start; }
+table.edit td { padding: 4px; }
+table.edit input, table.edit select { font-size: 14px; padding: 6px; }
+table.edit input[type=checkbox] { width: 20px; height: 20px; }
+.w5 { width: 5.5em; } .w6 { width: 6.5em; } .w9 { width: 9.5em; }
+input.num { text-align: right; }

@@ -23,3 +23,11 @@ DATABASE_URL=postgres://... APP_PASSWORD=secret npm run dev
 ## Data
 
 The `entries` table stores one row per weighing: date, movement (Dispatch, Stock boulder to hopper, Mines boulder to hopper), RST, vehicle, party, size, and tare, gross and net in tonnes, with net as written on the slip. The page works out gross minus tare and flags rows where the written net doesn't match.
+
+## Reading register photos
+
+The "Add entries from a register photo" section sends a photo of one register page to Claude (model `claude-opus-5-5`) and shows the rows it reads in an editable table. Rows whose net doesn't equal gross minus tare are red, hard-to-read ones amber, and RSTs already in the log are unticked. Nothing is saved until you tap Save.
+
+This needs an Anthropic API key in Vercel: add `ANTHROPIC_API_KEY` under Settings → Environment Variables (Secret, Production), then redeploy. Each page costs roughly a few US cents to read.
+
+The register rows for 4 Dec 2026 are in `data/seed-2026-12-04.json` and load once, like the earlier days.
