@@ -28,6 +28,6 @@ The `entries` table stores one row per weighing: date, movement (Dispatch, Stock
 
 The "Add entries from a register photo" section sends a photo of one register page to Claude (model `claude-opus-5-5`) and shows the rows it reads in an editable table. Rows whose net doesn't equal gross minus tare are red, hard-to-read ones amber, and RSTs already in the log are unticked. Nothing is saved until you tap Save.
 
-This needs an Anthropic API key in Vercel: add `ANTHROPIC_API_KEY` under Settings → Environment Variables (Secret, Production), then redeploy. Each page costs roughly a few US cents to read.
+This needs an Anthropic API key in Vercel: add `ANTHROPIC_API_KEY` under Settings → Environment Variables (Secret, Production), then redeploy. Each page costs roughly 5 to 20 US cents to read, depending on how many rows it has (an estimate, not measured).
 
 The register rows for 4 Dec 2026 are in `data/seed-2026-12-04.json` and load once, like the earlier days.
