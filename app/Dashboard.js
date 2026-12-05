@@ -72,6 +72,8 @@ export default function Dashboard() {
   const [busy, setBusy] = useState(false);
   const [armed, setArmed] = useState('');
   const formRef = useRef(null);
+  const [photoReading, setPhotoReading] = useState(false);
+  useEffect(() => { fetch('/api/config').then((r) => r.json()).then((j) => setPhotoReading(!!j.photoReading)).catch(() => {}); }, []);
 
   async function load() {
     try {
@@ -243,10 +245,10 @@ export default function Dashboard() {
         </section>
       </div>
 
-      <PhotoScan existing={all} onSaved={load} />
+      {photoReading && <PhotoScan existing={all} onSaved={load} />}
 
       <section className="card" ref={formRef}>
-        <h2>{form.id ? 'Edit entry' : 'Or add one entry by hand'}</h2>
+        <h2>{form.id ? 'Edit entry' : photoReading ? 'Or add one entry by hand' : 'Add a weighbridge entry'}</h2>
         <p className="sub">Net fills itself as gross minus tare. Type over it if the slip says something else; the row is then flagged to check.</p>
         <form className="form" onSubmit={save} autoComplete="off">
           <label>Date<input type="date" value={form.date} onChange={(e) => setField('date', e.target.value)} required /></label>

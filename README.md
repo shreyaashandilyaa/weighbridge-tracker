@@ -31,3 +31,9 @@ The "Add entries from a register photo" section sends a photo of one register pa
 This needs an Anthropic API key in Vercel: add `ANTHROPIC_API_KEY` under Settings → Environment Variables (Secret, Production), then redeploy. Each page costs roughly 5 to 20 US cents to read, depending on how many rows it has (an estimate, not measured).
 
 The register rows for 4 Dec 2026 are in `data/seed-2026-12-04.json` and load once, like the earlier days.
+
+## Importing rows (for rows transcribed outside the app)
+
+`POST /api/import` with header `Authorization: Bearer <IMPORT_TOKEN>` and a JSON body `{"source": "Register photo 5 Dec", "rows": [...]}`. Each row: `date` (YYYY-MM-DD), `flow` (Dispatch | Stock boulder to hopper | Mines boulder to hopper | Mines boulder to plant stock), `rst`, `vehicle`, `party`, `material` (Dust | 10mm | 20mm | Boulder | Other), `tare`, `gross`, `net` (tonnes, net as written, null if missing), optional `unclear` and `note`. Up to 200 rows per call. The reply lists RSTs `inserted`, `completed` (a pending row got its gross) and `duplicate` (skipped). Set `IMPORT_TOKEN` (16+ characters) in Vercel to turn it on.
+
+The photo upload section only shows when `ANTHROPIC_API_KEY` is set.
